@@ -1,6 +1,10 @@
 data/
 data_eval/
 data_eval2/
+data_eval3/
 logs/
 .venv/
 __pycache__/
+.pytest_cache/
+*.pyc
+eval/*_cache.json

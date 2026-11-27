@@ -1,0 +1,19 @@
+# Hybrid RAG MCP — pin theo bản đã chạy thật trên máy CPU (Python 3.11)
+# Cài: uv venv .venv && uv pip install -r requirements.txt
+#
+# LƯU Ý: mcp PHẢI <2. Từ mcp 2.x, mcp.server.fastmcp bị xoá (đổi thành MCPServer)
+# và server.py sẽ chết ngay khi import.
+
+mcp==1.30.0
+
+qdrant-client==1.20.0
+FlagEmbedding==1.4.2
+torch==2.15.0+cpu
+transformers==5.24.1
+sentence-transformers==6.3.0
+huggingface_hub==2.4.0
+numpy==2.4.6
+
+# Đọc tài liệu
+pypdf==7.1.1
+python-docx==1.2.0
