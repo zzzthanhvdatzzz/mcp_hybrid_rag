@@ -1,7 +1,7 @@
 # Hybrid RAG cho Mao — bge-m3 (dense + sparse) + Qdrant + MCP
 
 Kho tri thức riêng, chạy hoàn toàn trên máy Linux này (CPU), phục vụ Mao qua MCP.
-Đạt hỏi Mao → Mao gọi `kb_search` → Qdrant trả đoạn văn kèm số mục/trang → Mao trả lời.
+Người dùng hỏi Mao → Mao gọi `kb_search` → Qdrant trả đoạn văn kèm số mục/trang → Mao trả lời.
 
 📄 **Báo cáo kiến trúc + hướng dẫn cài đặt đầy đủ: [`docs/BAO_CAO_KIEN_TRUC.md`](docs/BAO_CAO_KIEN_TRUC.md)**
 
