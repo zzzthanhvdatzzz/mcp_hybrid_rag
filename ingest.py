@@ -49,6 +49,8 @@ def main():
             chunks = chunks[: args.limit]
         have = store.existing_ids(doc_id)
         todo = [c for c in chunks if store.point_id(c["doc_id"], c["chunk_index"]) not in have]
+        for c in todo:
+            c["term_text"] = c["text"]
         kinds = {}
         for c in chunks:
             kinds[c["chunk_type"]] = kinds.get(c["chunk_type"], 0) + 1

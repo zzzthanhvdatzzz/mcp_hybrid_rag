@@ -41,7 +41,9 @@ def main():
     h1 = hk = 0
     fails = []
     for item in qs:
-        pts = store.hybrid_search(item["q"], limit=max(args.k * 4, 20))
+        pts = store.hybrid_search_multi(
+            item["q"], limit=max(args.k * 4, 20), collections=[store.config.COLLECTION]
+        )
         docs = [p.payload.get("text", "") for p in pts]
         if args.rerank:
             from rag import embed

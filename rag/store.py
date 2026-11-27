@@ -5,6 +5,7 @@ import uuid
 from qdrant_client import QdrantClient, models
 
 from . import config, embed
+from .terms import extract_latin_terms
 
 _client = None
 
@@ -60,6 +61,11 @@ def ensure_collection(recreate=False):
             },
             sparse_vectors_config={config.SPARSE_NAME: models.SparseVectorParams()},
         )
+        c.create_payload_index(
+            collection_name=config.COLLECTION,
+            field_name="term_text",
+            field_schema=models.PayloadSchemaType.TEXT,
+        )
     return c
 
 
@@ -78,6 +84,8 @@ def upsert_chunks(chunks, batch=None, progress=True):
         points = []
         for ch, dv, lw in zip(part, dense_vecs, lex):
             idx, val = embed.to_sparse(lw)
+            payload = {k: v for k, v in ch.items()}
+            payload.setdefault("term_text", ch.get("text", ""))
             points.append(
                 models.PointStruct(
                     id=point_id(ch["doc_id"], ch["chunk_index"]),
@@ -85,7 +93,7 @@ def upsert_chunks(chunks, batch=None, progress=True):
                         config.DENSE_NAME: dv.tolist(),
                         config.SPARSE_NAME: models.SparseVector(indices=idx, values=val),
                     },
-                    payload={k: v for k, v in ch.items()},
+                    payload=payload,
                 )
             )
         c.upsert(config.COLLECTION, points, wait=True)
@@ -161,6 +169,93 @@ def merge_rrf(result_lists, limit=20):
     return out
 
 
+EXACT_BOOST = float(os.environ.get("HRAG_EXACT_BOOST", "0.6"))
+EXACT_APPEND = float(os.environ.get("HRAG_EXACT_APPEND", "0.25"))
+
+
+def blend_exact(hybrid_points, exact_points, limit=20):
+    """Nhánh từ khoá chỉ để THƯỞNG, không chen ngang hàng.
+
+    - Chunk đã nằm trong kết quả hybrid mà khớp thuật ngữ -> cộng điểm thưởng.
+    - Chunk chỉ có ở nhánh từ khoá -> thêm vào nhưng xếp sau (hạng thấp hơn).
+    Nhờ vậy thứ tự hybrid không bị đảo, mà ca trượt vẫn được cứu.
+    """
+    if not exact_points:
+        return hybrid_points[:limit]
+    ex_rank = {str(p.id): i for i, p in enumerate(exact_points, start=1)}
+    scored, seen = [], set()
+    for rank, p in enumerate(hybrid_points, start=1):
+        s = 1.0 / (RRF_K + rank)
+        r = ex_rank.get(str(p.id))
+        if r:
+            s += EXACT_BOOST / (RRF_K + r)
+        p.score = s
+        scored.append(p)
+        seen.add(str(p.id))
+    for rank, p in enumerate(exact_points, start=1):
+        if str(p.id) in seen:
+            continue
+        p.score = EXACT_APPEND / (RRF_K + rank)
+        scored.append(p)
+    scored.sort(key=lambda x: -x.score)
+    return scored[:limit]
+
+
+def exact_term_search(
+    query: str, limit: int = 20, collection: str | None = None, client=None, doc_filter=None
+):
+    """Tìm chính xác thuật ngữ Latin trên field payload 'term_text' bằng Qdrant MatchText."""
+    terms = extract_latin_terms(query, strong_only=True)
+    if not terms:
+        return []
+    col = collection or config.COLLECTION
+    c = client or get_client()
+    candidates = {}  # point_id -> (Record, matched_terms_set)
+    try:
+        for term in terms:
+            must = [models.FieldCondition(key="term_text", match=models.MatchText(text=term))]
+            if doc_filter:
+                must.append(
+                    models.FieldCondition(key="doc_id", match=models.MatchAny(any=list(doc_filter)))
+                )
+            recs, _ = c.scroll(
+                collection_name=col,
+                scroll_filter=models.Filter(must=must),
+                limit=max(limit * 2, 20),
+                with_payload=True,
+                with_vectors=False,
+            )
+            for r in recs:
+                key = str(r.id)
+                if key not in candidates:
+                    candidates[key] = [r, set()]
+                candidates[key][1].add(term)
+    except Exception:
+        return []
+
+    if not candidates:
+        return []
+
+    def _rank_key(item):
+        rec, matched = item
+        pl = rec.payload or {}
+        txt = (pl.get("term_text") or pl.get("text") or "").lower()
+        exact_len = sum(len(t) for t in terms if t in txt)
+        exact_cnt = sum(1 for t in terms if t in txt)
+        return (exact_len, len(matched), exact_cnt)
+
+    ordered = sorted(candidates.values(), key=_rank_key, reverse=True)[:limit]
+    return [
+        models.ScoredPoint(
+            id=rec.id,
+            version=0,
+            score=max(0.001, round(1.0 - 0.01 * i, 4)),
+            payload=rec.payload,
+        )
+        for i, (rec, _) in enumerate(ordered)
+    ]
+
+
 def hybrid_search_multi(query: str, limit=20, collections=None, prefetch_limit=50, doc_filter=None, client=None):
     """Hybrid RRF trong từng collection, rồi RRF lần hai để gộp các nguồn."""
     cols = collections or [config.COLLECTION]
@@ -177,9 +272,20 @@ def hybrid_search_multi(query: str, limit=20, collections=None, prefetch_limit=5
             print(f"[warn] bỏ qua collection {col}: {exc}", flush=True)
     if not merged_src:
         return []
-    if len(merged_src) == 1:
-        return merged_src[0][:limit]
-    return merge_rrf(merged_src, limit=limit)
+    base = merged_src[0] if len(merged_src) == 1 else merge_rrf(merged_src, limit=prefetch_limit)
+    exact_src = []
+    for col in cols:
+        exact_src.extend(
+            exact_term_search(
+                query, limit=prefetch_limit, collection=col, client=client, doc_filter=doc_filter,
+            )
+        )
+    if not exact_src:
+        return base[:limit]
+    uniq = {}
+    for p in sorted(exact_src, key=lambda x: -x.score):
+        uniq.setdefault(str(p.id), p)
+    return blend_exact(base, list(uniq.values()), limit=limit)
 
 
 def count():
