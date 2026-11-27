@@ -3,6 +3,17 @@
 Kho tri thức riêng, chạy hoàn toàn trên máy Linux này (CPU), phục vụ Mao qua MCP.
 Đạt hỏi Mao → Mao gọi `kb_search` → Qdrant trả đoạn văn kèm số mục/trang → Mao trả lời.
 
+📄 **Báo cáo kiến trúc + hướng dẫn cài đặt đầy đủ: [`docs/BAO_CAO_KIEN_TRUC.md`](docs/BAO_CAO_KIEN_TRUC.md)**
+
+## Cài nhanh
+
+```bash
+uv venv .venv --python 3.11
+uv pip install --python .venv/bin/python -r requirements.txt
+HRAG_COLLECTION=kb_ck .venv/bin/python ingest.py data/ck/*.pdf
+.venv/bin/python test_mcp.py server.py .venv/bin/python
+```
+
 ## Kiến trúc
 
 ```
