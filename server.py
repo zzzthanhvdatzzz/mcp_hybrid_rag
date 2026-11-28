@@ -13,7 +13,7 @@ os.chdir(_HERE)
 
 from mcp.server.fastmcp import FastMCP
 
-from rag import embed, store
+from rag import embed, ingest_job, store
 
 mcp = FastMCP("hybrid-rag")
 
@@ -123,6 +123,32 @@ def kb_stats() -> str:
             except Exception as exc:
                 out[col] = f"lỗi: {exc}"
     return json.dumps({"kho": out}, ensure_ascii=False, indent=1)
+
+
+@mcp.tool()
+def kb_ingest(paths: str, collection: str = "", recreate: bool = False) -> str:
+    """Nạp thêm tài liệu (.pdf/.docx/.md/.txt) vào kho tri thức, chạy nền.
+
+    Args:
+        paths: một hoặc nhiều đường dẫn, cách nhau bằng dấu phẩy. File phải nằm trong
+               thư mục được phép (mặc định: data/docs, ~/Documents, ~/Downloads).
+        collection: kho đích; để trống = kho mặc định (HRAG_COLLECTIONS/HRAG_COLLECTION).
+        recreate: True để xoá kho đích rồi nạp lại từ đầu (cẩn thận, mất dữ liệu cũ).
+
+    Trả về pid + đường dẫn log ngay lập tức. Việc encode rất chậm (6–10 giây mỗi chunk),
+    nên hãy gọi kb_ingest_status để hỏi tiến độ thay vì chờ.
+    """
+    items = [p.strip() for p in paths.split(",") if p.strip()]
+    if not items:
+        return json.dumps({"ok": False, "loi": ["chưa truyền đường dẫn"]}, ensure_ascii=False)
+    res = ingest_job.start(items, collection=collection, recreate=recreate)
+    return json.dumps(res, ensure_ascii=False, indent=1)
+
+
+@mcp.tool()
+def kb_ingest_status() -> str:
+    """Xem tiến độ lần nạp tài liệu gần nhất (còn chạy không, đã nạp bao nhiêu chunk)."""
+    return json.dumps(ingest_job.status(), ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":

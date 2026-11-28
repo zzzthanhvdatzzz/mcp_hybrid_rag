@@ -127,6 +127,24 @@ server mode nghĩa là phải nạp lại toàn bộ kho. Tính bằng 6–10 gi
 
 Bản quyền: MIT (xem `LICENSE`) — dùng, sửa, bán lại đều được, giữ nguyên dòng bản quyền.
 
+
+## 5 tool MCP
+
+| tool | việc |
+| --- | --- |
+| `kb_search` | hybrid search, tham số `collection`, `rerank`, `top_k`, `doc_ids` |
+| `kb_list_docs` | liệt kê tài liệu + số chunk mỗi tài liệu |
+| `kb_stats` | số vector từng kho |
+| `kb_ingest` | nạp thêm .pdf/.docx/.md/.txt, chạy nền, trả pid + log |
+| `kb_ingest_status` | tiến độ lần nạp gần nhất |
+
+`kb_ingest` **chỉ nhận file trong thư mục được phép** (`data/docs`, `~/Documents`, `~/Downloads`;
+đổi bằng `HRAG_INGEST_ROOTS`). AI không đọc được cả ổ đĩa, và cũng không tự tải file từ Internet —
+nó chỉ nạp được thứ đã có trên máy.
+
+Vì encode mất 6–10 giây/chunk, tool trả về ngay chứ không chờ; AI phải gọi `kb_ingest_status`
+để hỏi tiến độ. Trong lúc nạp, `kb_search` có thể báo kho đang bận (Qdrant embedded một chủ).
+
 ## Kiến trúc
 
 ```
