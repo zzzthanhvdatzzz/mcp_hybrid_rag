@@ -21,8 +21,11 @@ echo "== 4/5 nạp kho mẫu (lần đầu tải bge-m3 ~2,2GB) =="
 export HRAG_COLLECTION=kb_sample
 .venv/bin/python ingest.py sample/docs/so-tay-kho.md
 
-echo "== 5/5 thử truy vấn =="
+echo "== 5/6 thử truy vấn =="
 .venv/bin/python ask.py "nhiệt độ và độ ẩm kho là bao nhiêu" -k 2 --collection kb_sample
+
+echo "== 6/6 đăng ký vào ứng dụng AI có sẵn trên máy =="
+.venv/bin/python tools/register_clients.py
 
 cat <<'EOF'
 

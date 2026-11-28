@@ -66,6 +66,29 @@ cp eval/golden_ck.json eval/golden_mine.json   # sửa câu hỏi + từ khoá t
 HRAG_COLLECTION=kb_cuatoi .venv/bin/python eval/eval_golden.py eval/golden_mine.json --k 5
 ```
 
+## Cài xong là AI trả lời trực tiếp (không qua web)
+
+`setup.sh` bước cuối tự gọi `tools/register_clients.py`, script này dò các ứng dụng AI có sẵn
+và **ghi thẳng cấu hình MCP** vào chúng (có backup `.bak` trước khi sửa):
+
+| Ứng dụng | File cấu hình được ghi | Ghi chú |
+| --- | --- | --- |
+| Claude Desktop (macOS/Windows) | `claude_desktop_config.json` | Khởi động lại app, tool hiện trong hội thoại |
+| Cursor | `~/.cursor/mcp.json` | Bật trong Settings → MCP |
+| Hermes CLI | `hermes mcp add hybrid-rag` | Có sẵn thì không ghi đè cấu hình cũ |
+| Khác | in ra khối JSON để dán vào `mcpServers` | Cline, Continue, Zed… |
+
+Điều kiện để "AI trả lời trực tiếp" là ứng dụng đó **hỗ trợ MCP local**. Claude Desktop, Cursor,
+Cline, Hermes thì có. **ChatGPT bản web và app thường thì không** — nó không đọc được dữ liệu
+trên máy bạn, nên đừng hứa với người dùng điều đó.
+
+Kiểm tra sau khi cài: `hermes mcp test hybrid-rag`, hoặc trong Claude Desktop mở hội thoại mới
+và hỏi một câu về kho mẫu ("nhiệt độ kho là bao nhiêu").
+
+**Về người không rành máy tính:** họ vẫn phải mở terminal một lần để chạy `bash setup.sh`, và
+máy cần `uv` (script báo cách cài nếu thiếu). Chưa có bản cài bằng cú nhấp chuột — muốn thế phải
+đóng gói Python + model vào một app, cỡ 2–3GB, là việc riêng.
+
 ## Ai đọc được kho của ai
 
 Mặc định **mỗi người chỉ đọc được kho trên máy mình**, và điều đó có được nhờ kiến trúc chứ
