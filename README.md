@@ -8,10 +8,53 @@ Người dùng hỏi Mao → Mao gọi `kb_search` → Qdrant trả đoạn văn
 ## Cài nhanh
 
 ```bash
+git clone https://github.com/zzzthanhvdatzzz/mcp_hybrid_rag.git
+cd mcp_hybrid_rag
+
 uv venv .venv --python 3.11
+# torch bản CPU phải cài riêng (xem ghi chú trong requirements.txt)
+uv pip install --python .venv/bin/python torch==2.15.0+cpu \
+    --index-url https://download.pytorch.org/whl/cpu
 uv pip install --python .venv/bin/python -r requirements.txt
-HRAG_COLLECTION=kb_ck .venv/bin/python ingest.py data/ck/*.pdf
+
+# nạp tài liệu của bạn (PDF và DOCX)
+.venv/bin/python ingest.py /duong/dan/tai-lieu.pdf
+
+# kiểm tra server chạy được
 .venv/bin/python test_mcp.py server.py .venv/bin/python
+```
+
+Rồi nối vào Hermes bằng đường dẫn tuyệt đối của **venv trên máy bạn**:
+
+```bash
+hermes mcp add hybrid-rag \
+  --command "$PWD/.venv/bin/python" \
+  --connect-timeout 120 \
+  --args "$PWD/server.py"
+```
+
+Mở phiên chat mới để Hermes nạp tool. Kiểm tra: `hermes mcp test hybrid-rag`.
+
+## Mang sang máy khác / thêm dữ liệu của riêng bạn
+
+Cài MCP server **không** mang theo dữ liệu — `data/`, `logs/`, `.venv/` đều nằm trong
+`.gitignore`. Người clone về có code, không có kho. Ba bước để có kho riêng:
+
+1. **Bỏ tài liệu vào đâu cũng được** (`data/docs/` cho gọn) — hỗ trợ `.pdf` và `.docx`.
+2. **Nạp**: `.venv/bin/python ingest.py data/docs/*.pdf data/docs/*.docx`
+   - Lần đầu sẽ tải `bge-m3` (~2,2GB) về `~/.cache/huggingface`.
+   - Trên CPU 4 nhân, tốc độ thật là **6–10 giây mỗi chunk**; một cuốn 500 trang
+     (~1.700 chunk) mất khoảng 3–4 tiếng. Chạy nền: `setsid nohup ... > logs/x.log 2>&1 &`.
+   - Nạp lại an toàn: chunk đã có thì bỏ qua (id = `uuid5(doc_id#chunk_index)`).
+3. **Tách kho theo chủ đề** bằng biến môi trường, đừng trộn:
+   `HRAG_COLLECTION=kb_cuatoi .venv/bin/python ingest.py ...`
+   rồi khai báo cho server: `--env HRAG_COLLECTIONS=kb_cuatoi,kb_khac`.
+
+Đo chất lượng trên dữ liệu của mình bằng bộ câu hỏi vàng:
+
+```bash
+cp eval/golden_ck.json eval/golden_mine.json   # sửa câu hỏi + từ khoá theo tài liệu của bạn
+HRAG_COLLECTION=kb_cuatoi .venv/bin/python eval/eval_golden.py eval/golden_mine.json --k 5
 ```
 
 ## Kiến trúc

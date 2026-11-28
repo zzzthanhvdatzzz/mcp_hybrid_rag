@@ -1,14 +1,24 @@
 # Hybrid RAG MCP — pin theo bản đã chạy thật trên máy CPU (Python 3.11)
-# Cài: uv venv .venv && uv pip install -r requirements.txt
 #
-# LƯU Ý: mcp PHẢI <2. Từ mcp 2.x, mcp.server.fastmcp bị xoá (đổi thành MCPServer)
-# và server.py sẽ chết ngay khi import.
+# CÀI ĐẶT (đúng thứ tự, đừng gộp một lệnh):
+#
+#   uv venv .venv --python 3.11
+#   # 1) torch bản CPU: chỉ có trên kho riêng của PyTorch, PyPI không có.
+#   uv pip install --python .venv/bin/python torch==2.15.0+cpu \
+#       --index-url https://download.pytorch.org/whl/cpu
+#   # 2) phần còn lại
+#   uv pip install --python .venv/bin/python -r requirements.txt
+#
+# Vì sao tách: nếu để torch trong file này kèm --extra-index-url thì uv coi kho
+# PyTorch là kho chính, gặp urllib3 cũ ở đó và báo "No solution found" khi giải
+# qdrant-client. Tách ra thì cả hai lần đều giải được.
+
+# torch==2.15.0+cpu   <-- cài riêng như trên, không khai báo ở đây
 
 mcp==1.30.0
 
 qdrant-client==1.20.0
 FlagEmbedding==1.4.2
-torch==2.15.0+cpu
 transformers==5.24.1
 sentence-transformers==6.3.0
 huggingface_hub==2.4.0
