@@ -10,21 +10,18 @@ Người dùng hỏi Mao → Mao gọi `kb_search` → Qdrant trả đoạn văn
 ```bash
 git clone https://github.com/zzzthanhvdatzzz/mcp_hybrid_rag.git
 cd mcp_hybrid_rag
-
-uv venv .venv --python 3.11
-# torch bản CPU phải cài riêng (xem ghi chú trong requirements.txt)
-uv pip install --python .venv/bin/python torch==2.15.0+cpu \
-    --index-url https://download.pytorch.org/whl/cpu
-uv pip install --python .venv/bin/python -r requirements.txt
-
-# nạp tài liệu của bạn (PDF và DOCX)
-.venv/bin/python ingest.py /duong/dan/tai-lieu.pdf
-
-# kiểm tra server chạy được
-.venv/bin/python test_mcp.py server.py .venv/bin/python
+bash setup.sh
 ```
 
-Rồi nối vào Hermes bằng đường dẫn tuyệt đối của **venv trên máy bạn**:
+`setup.sh` làm hết: tạo venv, cài torch CPU + thư viện, nạp kho mẫu (9 chunk, ~1 phút), rồi
+chạy thử một câu hỏi để bạn thấy kết quả ngay. Sau đó:
+
+```bash
+.venv/bin/python ask.py "câu hỏi của bạn"          # hỏi kho từ terminal
+.venv/bin/python ingest.py duong/dan/tai-lieu.pdf  # nạp tài liệu của bạn
+```
+
+Nối vào Hermes để trợ lý tự tra kho (đường dẫn tuyệt đối của **venv trên máy bạn**):
 
 ```bash
 hermes mcp add hybrid-rag \
@@ -34,6 +31,18 @@ hermes mcp add hybrid-rag \
 ```
 
 Mở phiên chat mới để Hermes nạp tool. Kiểm tra: `hermes mcp test hybrid-rag`.
+
+### Cài tay (nếu không dùng setup.sh)
+
+```bash
+uv venv .venv --python 3.11
+# torch bản CPU phải cài riêng (xem ghi chú trong requirements.txt)
+uv pip install --python .venv/bin/python torch==2.15.0+cpu \
+    --index-url https://download.pytorch.org/whl/cpu
+uv pip install --python .venv/bin/python -r requirements.txt
+.venv/bin/python ingest.py sample/docs/so-tay-kho.md
+.venv/bin/python ask.py "nhiệt độ kho là bao nhiêu"
+```
 
 ## Mang sang máy khác / thêm dữ liệu của riêng bạn
 

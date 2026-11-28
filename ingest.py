@@ -12,7 +12,7 @@ import sys
 import time
 from pathlib import Path
 
-from rag import chunk, pdf_chunk, store
+from rag import chunk, pdf_chunk, store, text_chunk
 
 
 def load_chunks(p: Path):
@@ -22,6 +22,8 @@ def load_chunks(p: Path):
         return doc_id, chunk.chunk_docx(p, doc_id=doc_id)
     if suf == ".pdf":
         return doc_id, pdf_chunk.chunk_pdf(p, doc_id=doc_id)
+    if suf in (".md", ".markdown", ".txt"):
+        return doc_id, text_chunk.chunk_text_file(p, doc_id=doc_id)
     return doc_id, []
 
 

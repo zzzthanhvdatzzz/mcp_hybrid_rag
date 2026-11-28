@@ -48,7 +48,11 @@ def _fmt(points, rerank_query=None, top_k=None):
 
 
 def _collections() -> list:
-    env = os.environ.get("HRAG_COLLECTIONS", "kb_hybrid,kb_ck")
+    env = (
+        os.environ.get("HRAG_COLLECTIONS")
+        or os.environ.get("HRAG_COLLECTION")
+        or "kb_hybrid"
+    )
     return [c.strip() for c in env.split(",") if c.strip()]
 
 
