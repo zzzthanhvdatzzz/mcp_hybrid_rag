@@ -66,6 +66,26 @@ cp eval/golden_ck.json eval/golden_mine.json   # sửa câu hỏi + từ khoá t
 HRAG_COLLECTION=kb_cuatoi .venv/bin/python eval/eval_golden.py eval/golden_mine.json --k 5
 ```
 
+## Ai đọc được kho của ai
+
+Mặc định **mỗi người chỉ đọc được kho trên máy mình**, và điều đó có được nhờ kiến trúc chứ
+không nhờ cấu hình:
+
+- Dữ liệu là file trong `data/qdrant` trên đĩa máy đó. Qdrant chạy **embedded** (không mở cổng
+  mạng nào), giống một file SQLite.
+- Server MCP nói với trợ lý qua **stdio** — tiến trình con trên cùng máy, không qua Internet.
+- Repo không chứa dữ liệu (`data/` nằm trong `.gitignore`). Clone về là code rỗng.
+
+Ba thứ phá vỡ sự tách biệt này, đừng làm:
+
+1. Đặt `HRAG_QDRANT_URL` trỏ tới một Qdrant dùng chung hoặc public.
+2. Mở server MCP ra mạng (HTTP/SSE) cho người khác gọi.
+3. Máy nhiều người dùng chung một tài khoản Linux — khi đó `chmod 700 data` cho thư mục kho.
+
+**Chỗ rò rỉ còn lại không nằm ở RAG:** dữ liệu không rời máy, nhưng các đoạn văn lấy ra được
+gửi cho model đang trả lời. Dùng model cloud (OpenAI, DeepSeek…) nghĩa là nội dung tài liệu
+đã đi ra ngoài. Muốn kín hoàn toàn thì chạy LLM local (Ollama) — RAG local + LLM local.
+
 ## Dùng chung cho nhiều người
 
 Code này dùng được cho nhiều người, nhưng **mỗi người một kho riêng, chạy trên máy riêng** —
