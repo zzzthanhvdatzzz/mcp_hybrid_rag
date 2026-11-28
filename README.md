@@ -32,6 +32,16 @@ hermes mcp add hybrid-rag \
 
 Mở phiên chat mới để Hermes nạp tool. Kiểm tra: `hermes mcp test hybrid-rag`.
 
+### Windows
+
+```powershell
+powershell -ExecutionPolicy Bypass -File install.ps1
+```
+
+Bản này **chưa được kiểm chứng trên Windows thật** (người viết chỉ có Linux). Nếu lỗi, xem
+`docs/PORTING.md` — trong đó liệt kê đúng bốn chỗ khác nhau giữa các hệ điều hành, và đoạn
+prompt để nhờ agent AI trên máy đó port hộ rồi tự kiểm chứng.
+
 ### Cài tay (nếu không dùng setup.sh)
 
 ```bash
