@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Nạp nốt cuốn "Nhà đầu tư thông minh" (đã có 64/1747 chunk) — chạy nền, resume được.
 set -e
-cd /home/thanhdat/hybrid-rag-mcp
+cd "$(dirname "$0")/.." || exit 1
 mkdir -p logs
 export HRAG_COLLECTION=kb_ck
 exec setsid nohup .venv/bin/python -u ingest.py \

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Chạy nốt mọi việc sau khi ingest xong: backfill term_text -> đo lại -> gửi Telegram.
 set -u
-cd /home/thanhdat/hybrid-rag-mcp
+cd "$(dirname "$0")/.." || exit 1
 OUT=logs/finish_pipeline.log
 : > "$OUT"
 say() { echo "$(date '+%H:%M:%S') $*" | tee -a "$OUT"; }
@@ -27,7 +27,7 @@ HRAG_DATA=$PWD/data_eval3 HRAG_COLLECTION=kb_ck .venv/bin/python eval/eval_golde
 
 MSGV=$(.venv/bin/python - <<'PY'
 import re
-t = open("/home/thanhdat/hybrid-rag-mcp/logs/finish_pipeline.log", encoding="utf-8", errors="ignore").read()
+t = open("logs/finish_pipeline.log", encoding="utf-8", errors="ignore").read()
 tong = [l for l in t.splitlines() if "TONG:" in l]
 bf = [l for l in t.splitlines() if "backfill" in l]
 h = re.findall(r"hit@1 = (\d+)/(\d+)\s+hit@5 = (\d+)/(\d+)", t)
@@ -44,5 +44,9 @@ print(" | ".join(parts)[:1500])
 PY
 )
 say "gửi telegram: $MSGV"
-python3 /home/thanhdat/send_telegram_msg.py "$MSGV" | tee -a "$OUT"
+if [ -x "$HOME/send_telegram_msg.py" ] || [ -f "$HOME/send_telegram_msg.py" ]; then
+  python3 "$HOME/send_telegram_msg.py" "$MSGV" | tee -a "$OUT"
+else
+  say "khong co ~/send_telegram_msg.py -> chi ghi log, khong gui Telegram"
+fi
 say "=== xong ==="

@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path("/home/thanhdat/hybrid-rag-mcp")
+ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / "logs" / "ingest_ck.log"
 PY = ROOT / ".venv" / "bin" / "python"
 COLLECTIONS = ["kb_hybrid", "kb_ck"]

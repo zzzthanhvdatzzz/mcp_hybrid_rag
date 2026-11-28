@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Đo reranker trên bản sao kho (không tranh khoá với ingest đang chạy).
 set -e
-cd /home/thanhdat/hybrid-rag-mcp
+cd "$(dirname "$0")/.." || exit 1
 mkdir -p logs
 rm -rf data_eval2
 mkdir -p data_eval2

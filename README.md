@@ -57,6 +57,24 @@ cp eval/golden_ck.json eval/golden_mine.json   # sửa câu hỏi + từ khoá t
 HRAG_COLLECTION=kb_cuatoi .venv/bin/python eval/eval_golden.py eval/golden_mine.json --k 5
 ```
 
+## Dùng chung cho nhiều người
+
+Code này dùng được cho nhiều người, nhưng **mỗi người một kho riêng, chạy trên máy riêng** —
+đó là cách nó được thiết kế và đã kiểm chứng. Muốn một chỗ phục vụ nhiều người cùng lúc thì
+phải đổi ba thứ, đừng chỉ mở cổng ra Internet:
+
+| | Một người (hiện tại) | Nhiều người dùng chung |
+| --- | --- | --- |
+| Qdrant | embedded, khoá file một chủ | chạy Qdrant server (`HRAG_QDRANT_URL`) |
+| Dữ liệu | một collection | mỗi người/nhóm một collection + filter ACL |
+| Bảo mật | không cần | xác thực ở tầng API, không mở MCP ra ngoài |
+| Model | nạp trong tiến trình | một service embed dùng chung, tránh nạp 2,2GB mỗi client |
+
+Lưu ý thật: Qdrant embedded và Qdrant server dùng định dạng lưu **khác nhau**, chuyển sang
+server mode nghĩa là phải nạp lại toàn bộ kho. Tính bằng 6–10 giây mỗi chunk.
+
+Bản quyền: MIT (xem `LICENSE`) — dùng, sửa, bán lại đều được, giữ nguyên dòng bản quyền.
+
 ## Kiến trúc
 
 ```

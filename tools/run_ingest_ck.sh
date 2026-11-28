@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Chạy ingest sách chứng khoán ở nền, tách khỏi session chat (setsid + nohup).
 set -e
-cd /home/thanhdat/hybrid-rag-mcp
+cd "$(dirname "$0")/.." || exit 1
 mkdir -p logs
 export HRAG_COLLECTION=kb_ck
 exec setsid nohup .venv/bin/python -u ingest.py \
