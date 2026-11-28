@@ -112,7 +112,7 @@ kb_search(query, top_k, rerank, doc_ids, collection)
 | Tầng | Giải quyết | Không có thì hỏng ở đâu |
 | --- | --- | --- |
 | Dense (bge-m3, 1024d) | Diễn đạt khác nhau: "nhà đầu tư phòng vệ" ≈ "defensive investor" | Trượt khi câu hỏi dùng từ khác sách |
-| Sparse (lexical weights của bge-m3) | Thuật ngữ, mã hiệu: `VSA`, `no demand`, `BOS`, `VDL-WKS-BL-01` | Dense coi mã hiệu là nhiễu |
+| Sparse (lexical weights của bge-m3) | Thuật ngữ, mã hiệu: `VSA`, `no demand`, `BOS`, `ISO-9001` | Dense coi mã hiệu là nhiễu |
 | Nhánh từ khoá Latin (`MatchText`) | Cụm tiếng Anh nằm trong câu tiếng Việt mà cả hai nhánh trên đều bỏ sót | Đo được: một số câu hit@k âm thầm trượt |
 | Cross-encoder (tuỳ chọn) | Đảo lại thứ tự top-1 cho đúng | Đắt: 125–182 s/câu trên 4 nhân CPU |
 

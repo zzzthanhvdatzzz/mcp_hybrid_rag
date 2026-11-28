@@ -32,14 +32,14 @@ tong = [l for l in t.splitlines() if "TONG:" in l]
 bf = [l for l in t.splitlines() if "backfill" in l]
 h = re.findall(r"hit@1 = (\d+)/(\d+)\s+hit@5 = (\d+)/(\d+)", t)
 miss = t.split("trượt hoàn toàn:")[-1].strip().splitlines()[:4] if "trượt hoàn toàn:" in t else []
-parts = ["Mao báo: hệ Hybrid RAG đã chạy xong đợt nạp."]
+parts = ["Hệ Hybrid RAG đã chạy xong đợt nạp."]
 if tong: parts.append(tong[-1].strip())
 if bf: parts.append("Backfill: " + "; ".join(x.strip() for x in bf))
 if h:
     a,b,c,d = h[-1]
     parts.append(f"Đo lại {b} câu trên kho đầy đủ: hit@1={a}/{b}, hit@5={c}/{d}.")
 if miss: parts.append("Câu còn trượt: " + ", ".join(x.strip("- ")[:60] for x in miss))
-parts.append("Việc tiếp: mở session mới để Mao dùng kb_search trong chat thật.")
+parts.append("Việc tiếp: mở session mới để trợ lý dùng kb_search trong chat thật.")
 print(" | ".join(parts)[:1500])
 PY
 )

@@ -1,7 +1,7 @@
-# Hybrid RAG cho Mao — bge-m3 (dense + sparse) + Qdrant + MCP
+# Hybrid RAG — bge-m3 (dense + sparse) + Qdrant + MCP
 
-Kho tri thức riêng, chạy hoàn toàn trên máy Linux này (CPU), phục vụ Mao qua MCP.
-Người dùng hỏi Mao → Mao gọi `kb_search` → Qdrant trả đoạn văn kèm số mục/trang → Mao trả lời.
+Kho tri thức cục bộ, chạy trên CPU, phục vụ trợ lý AI qua MCP.
+Người dùng hỏi → trợ lý gọi `kb_search` → Qdrant trả đoạn văn kèm số mục/trang → trợ lý trả lời.
 
 📄 **Báo cáo kiến trúc + hướng dẫn cài đặt đầy đủ: [`docs/BAO_CAO_KIEN_TRUC.md`](docs/BAO_CAO_KIEN_TRUC.md)**
 
@@ -159,12 +159,12 @@ PDF/DOCX ──► chunker ──► bge-m3 (1 lần encode)
                                                          │
                                         (tuỳ chọn) bge-reranker-v2-m3 ──► top 5
                                                          ▼
-                                              MCP tool kb_search ──► Mao
+                                              MCP tool kb_search ──► trợ lý AI
 ```
 
 Vì sao hybrid: dense bắt được cách diễn đạt khác nhau ("nhà đầu tư phòng vệ" ≈ "investor
 defensive"), sparse/BM25 bắt chính xác thuật ngữ và mã hiệu ("VSA", "no demand", "BGE-M3",
-"VDL-WKS-BL-01") — thứ mà vector thuần hay trượt.
+"ISO-9001") — thứ mà vector thuần hay trượt.
 
 ## Lệnh thường dùng
 
